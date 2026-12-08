@@ -1206,16 +1206,40 @@
       .playlist-panel{grid-area:playlist;}
     }
     @media (max-width:860px){
+      /* 移动端：放开整页纵向滚动，不再锁死一屏 */
+      html, body {
+        height: auto;
+        overflow: auto;
+        overflow-x: hidden;
+      }
+      .app {
+        height: auto;
+        min-height: 100vh;
+        margin: 10px;
+        padding: 10px;
+        gap: 10px;
+        border-radius: 18px;
+      }
       header{
         flex-direction:column;
-        align-items:flex-start;
-        gap:6px;
+        align-items:stretch;
+        gap:8px;
+        min-height:auto;
+        padding:12px;
       }
+      .logo-area{ gap:10px; }
+      .pikachu-box{ width:56px; height:56px; }
+      .title-text h1{ font-size:18px; }
+      .title-text p{ font-size:11px; }
+      /* 手机没有物理快捷键，隐藏提示避免占位挤压 */
+      .shortcut-hint{ display:none; }
       .header-controls{
         width:100%;
         justify-content:space-between;
+        align-items:center;
       }
       .layout{
+        flex:none;
         grid-template-columns:1fr;
         grid-template-rows:auto auto auto;
         grid-template-areas:
@@ -1223,6 +1247,22 @@
           "search"
           "playlist";
       }
+      .panel{ min-height:auto; padding:12px; }
+      /* 各列表/歌词给固定可视高度，内部独立滚动，不再被压成 0 */
+      .search-results-mini{ flex:none; height:170px; }
+      .lyrics-container{ flex:none; height:200px; }
+      .playlist-main{ flex:none; height:240px; }
+      /* 播放器顶部收紧，封面缩小，文字不被挤压 */
+      .player-top{ min-height:auto; gap:10px; }
+      .cover-wrapper{ width:96px; height:96px; }
+      .track-title{ font-size:16px; }
+      .track-text{ max-width:100%; }
+      /* 搜索行 / 数量行允许换行，保证按钮可点 */
+      .search-row{ flex-wrap:wrap; padding:6px 10px; }
+      .search-row .input{ min-width:0; }
+      .limit-row{ flex-wrap:wrap; }
+      .source-row{ gap:6px; }
+      .playlist-tabs{ max-width:100%; flex-wrap:wrap; }
     }
   </style>
 </head>
