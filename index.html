@@ -108,34 +108,6 @@
       gap: 10px;
     }
 
-    .pikachu-box {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      padding: 4px;
-      background:
-        radial-gradient(circle at 30% 0, rgba(255,255,255,0.65), rgba(255,230,140,1)),
-        radial-gradient(circle at 70% 100%, rgba(255,150,200,0.9), rgba(255,220,130,0.9));
-      box-shadow:
-        0 0 18px rgba(255,215,130,1),
-        0 14px 28px rgba(0,0,0,0.95);
-      border: 2px solid rgba(255,238,190,1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: pika-float 2.4s ease-in-out infinite;
-    }
-    .pikachu-img {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
-      object-fit: cover;
-    }
-    @keyframes pika-float {
-      0%,100% { transform: translateY(0); }
-      50%     { transform: translateY(-5px); }
-    }
-
     .title-text h1 {
       margin: 0;
       font-size: 18px;
@@ -529,7 +501,6 @@
       border: 10px solid rgba(0,0,0,0.7);
       background: radial-gradient(circle,#16141f 0,#000 45%,#222 70%,#000 100%);
       position: relative;
-      animation: disc-spin 12s linear infinite;
     }
     .cover-disc::before {
       content:"";
@@ -545,7 +516,6 @@
       border-radius:50%;
       background:#05050a;
     }
-    @keyframes disc-spin { to { transform:rotate(360deg);} }
 
     .player-main {
       flex:1;
@@ -721,30 +691,11 @@
         rgba(186,132,255,0.40),
         rgba(255,214,102,0.08)
       );
-      opacity:0.46;
+      opacity:0.35;
       filter:blur(8px);
-      animation: lyricsGlow 16s linear infinite;
     }
-    @keyframes lyricsGlow { to { transform:rotate(360deg);} }
     .lyrics-container::after {
-      top:-40%;
-      left:-20%;
-      width:70%;
-      height:150%;
-      background:linear-gradient(
-        120deg,
-        rgba(255,248,170,0.0),
-        rgba(255,248,170,0.36),
-        rgba(161,233,255,0.0)
-      );
-      transform:translateX(-130%);
-      animation: lyricsSweep 7s linear infinite;
-      opacity:0.95;
-    }
-    @keyframes lyricsSweep {
-      0% { transform:translateX(-130%); }
-      50%{ transform:translateX(40%); }
-      100%{ transform:translateX(130%); }
+      display:none;
     }
     .lyrics-container.alt-style::before {
       background:conic-gradient(
@@ -947,17 +898,28 @@
       border:1px solid rgba(255,255,255,0.06);
       font-size:11px;
       cursor:pointer;
-      transition:background .15s, transform .1s, box-shadow .1s;
+      transition:background .15s;
     }
     .track-item:hover {
       background:rgba(26,32,80,0.95);
-      transform:translateY(-1px);
-      box-shadow:0 8px 18px rgba(0,0,0,0.9);
     }
     .track-item.playing {
       border-color:var(--accent);
-      box-shadow:0 0 14px rgba(245,200,76,0.9);
     }
+    .track-item.dragging { opacity:.4; }
+    .track-item.drag-over { border-color:var(--accent-blue); }
+    .track-drag {
+      cursor:grab;
+      color:var(--text-sub);
+      font-size:12px;
+      width:16px;
+      text-align:center;
+      user-select:none;
+    }
+    .track-remove {
+      color:var(--text-sub);
+    }
+    .track-remove:hover { color:var(--accent-red); }
     .track-index {
       width:22px;
       text-align:right;
@@ -1272,10 +1234,6 @@
   <div class="app">
     <header class="ripple-target">
       <div class="logo-area">
-        <div class="pikachu-box ripple-target">
-          <!-- 请放一张你喜欢的 pikachu.gif 到同目录 -->
-          <img src="pikachu.gif" alt="Pikachu" class="pikachu-img">
-        </div>
         <div class="title-text">
           <h1 data-i18n="appTitle">皮卡丘的音乐站</h1>
           <p data-i18n="authorLabel">作者：Zhenchao Jin + GPT 5.1</p>
@@ -1436,8 +1394,9 @@
             <span class="icon">📜</span>
             <span data-i18n="playlistTitle">播放列表</span>
           </div>
-          <div class="playlist-tabs ripple-target">
-            <div class="playlist-tab active" data-tab="results" data-i18n="tabResults">搜索结果</div>
+          <div class="playlist-tabs">
+            <div class="playlist-tab active" data-tab="queue" data-i18n="tabQueue">播放列表</div>
+            <div class="playlist-tab" data-tab="results" data-i18n="tabResults">搜索结果</div>
             <div class="playlist-tab" data-tab="favorites" data-i18n="tabFavorites">我的收藏</div>
             <div class="playlist-tab" data-tab="playlists" data-i18n="tabCustomLists">自建歌单</div>
           </div>
@@ -1589,9 +1548,11 @@
         lyricsEmpty:"暂无歌词，试着播放一首支持歌词的歌曲。",
         playlistTitle:"播放列表",
         tabResults:"搜索结果",
+        tabQueue:"播放列表",
         tabFavorites:"我的收藏",
         tabCustomLists:"自建歌单",
         playlistInfoResults:"搜索结果列表",
+        playlistInfoQueue:"播放列表",
         playlistInfoFavorites:"收藏列表",
         playlistInfoPlaylist:"歌单",
         newPlaylist:"新建歌单",
@@ -1604,6 +1565,7 @@
         toastRemovedFavorite:"已从收藏移除",
         toastAddedToPlaylist:"已添加到歌单",
         toastAlreadyInList:"该歌曲已在当前列表里~",
+        toastRemovedFromQueue:"已从播放列表移除",
         toastNoMore:"已经没有更多搜索结果啦~",
         toastNeedKeyword:"请先输入搜索关键词。",
         toastSearchError:"搜索时发生了一点小错误，请稍后再试。",
@@ -1670,9 +1632,11 @@
         lyricsEmpty:"No lyrics yet. Try a song with LRC lyrics.",
         playlistTitle:"Playlists",
         tabResults:"Default",
+        tabQueue:"Queue",
         tabFavorites:"Favorites",
         tabCustomLists:"Playlists",
         playlistInfoResults:"Search Result List",
+        playlistInfoQueue:"Queue",
         playlistInfoFavorites:"Favorites List",
         playlistInfoPlaylist:"Playlist",
         newPlaylist:"Create",
@@ -1685,6 +1649,7 @@
         toastRemovedFavorite:"Removed from favorites",
         toastAddedToPlaylist:"Added to playlist",
         toastAlreadyInList:"This song is already in this list.",
+        toastRemovedFromQueue:"Removed from queue.",
         toastNoMore:"No more results to load.",
         toastNeedKeyword:"Please enter a search keyword first.",
         toastSearchError:"An error occurred while searching.",
@@ -1730,8 +1695,9 @@
       trackMap:new Map(),
       favorites:[],
       playlists:[],
+      queue:[],
       currentTrack:null,
-      playContext:{type:'results',index:-1,playlistId:null},
+      playContext:{type:'queue',index:-1,playlistId:null},
       playMode:'list',
       isPlaying:false,
       lyricLines:[],
@@ -2330,9 +2296,6 @@
       dom.searchCount.textContent=state.searchResults.length.toString();
       renderMiniSearchList();
       renderPlaylistList();
-      if(!state.currentTrack && state.searchResults.length){
-        playFromList('results',0);
-      }
       if(!reset){
         if(added===0){state.noMoreResults=true;showToast(t('toastNoMore'));}
         else state.noMoreResults=false;
@@ -2750,6 +2713,7 @@
 
     function getActiveList(){
       const tp=state.playContext.type;
+      if(tp==='queue') return state.queue;
       if(tp==='results'){
         let list=getInterleavedSearchList();
         if(!list.length && state.searchResults.length){
@@ -2762,12 +2726,20 @@
         const pl=state.playlists.find(p=>p.id===state.playContext.playlistId);
         return pl?pl.tracks:[];
       }
-      return getInterleavedSearchList();
+      return state.queue;
+    }
+
+    function enqueueTrack(track){
+      if(!track) return -1;
+      let idx=state.queue.findIndex(x=>x.uid===track.uid);
+      if(idx<0){ state.queue.push(track); idx=state.queue.length-1; }
+      return idx;
     }
 
     function playFromList(type,index,plId){
       let list;
-      if(type==='results') list=getInterleavedSearchList();
+      if(type==='queue') list=state.queue;
+      else if(type==='results') list=getInterleavedSearchList();
       else if(type==='favorites') list=state.favorites;
       else{
         const pl=state.playlists.find(p=>p.id===plId);
@@ -2922,17 +2894,17 @@
         right.appendChild(badge);right.appendChild(src);
         item.appendChild(meta);item.appendChild(right);
         item.addEventListener('click',()=>{
-          const visible=getInterleavedSearchList();
-          const idx=visible.findIndex(x=>x.uid===track.uid);
-          playFromList('results',idx);
+          const qIdx=enqueueTrack(track);
+          playFromList('queue',qIdx);
         });
         wrap.appendChild(item);
       });
     }
 
     function updatePlaylistInfoLabel(){
-      const tab=document.querySelector('.playlist-tab.active')?.dataset.tab||'results';
-      if(tab==='results') dom.playlistInfo.textContent = t('playlistInfoResults');
+      const tab=document.querySelector('.playlist-tab.active')?.dataset.tab||'queue';
+      if(tab==='queue') dom.playlistInfo.textContent = t('playlistInfoQueue');
+      else if(tab==='results') dom.playlistInfo.textContent = t('playlistInfoResults');
       else if(tab==='favorites') dom.playlistInfo.textContent = t('playlistInfoFavorites');
       else {
         const pl=state.playlists.find(p=>p.id===dom.playlistSelect.value);
@@ -2941,12 +2913,32 @@
       }
     }
 
+    function removeTrackFromQueue(uid){
+      const idx=state.queue.findIndex(x=>x.uid===uid);
+      if(idx<0)return;
+      state.queue.splice(idx,1);
+      if(state.playContext.type==='queue'){
+        if(state.currentTrack && state.currentTrack.uid===uid){
+          state.playContext.index=state.queue.length?Math.min(idx,state.queue.length-1):-1;
+        }else if(idx<state.playContext.index){
+          state.playContext.index-=1;
+        }else if(state.playContext.index>=state.queue.length){
+          state.playContext.index=state.queue.length-1;
+        }
+      }
+      renderPlaylistList();
+      showToast(t('toastRemovedFromQueue'));
+    }
+
     function renderPlaylistList(){
       const wrap=dom.playlistList;
       wrap.innerHTML='';
-      const activeTab=document.querySelector('.playlist-tab.active')?.dataset.tab||'results';
+      const activeTab=document.querySelector('.playlist-tab.active')?.dataset.tab||'queue';
       let list=[];
-      if(activeTab==='results'){
+      if(activeTab==='queue'){
+        list=state.queue;
+        dom.playlistSelectRow.style.display='none';
+      }else if(activeTab==='results'){
         list=getInterleavedSearchList();
         if(!list.length && state.searchResults.length){
           list=[...state.searchResults];
@@ -2969,9 +2961,10 @@
       }
       updatePlaylistInfoLabel();
 
+      let dragUid=null;
       list.forEach((track,idx)=>{
         const item=document.createElement('div');
-        item.className='track-item ripple-target';
+        item.className='track-item';
         if(state.currentTrack && state.currentTrack.uid===track.uid) item.classList.add('playing');
 
         const index=document.createElement('div');
@@ -2996,21 +2989,22 @@
         const act=document.createElement('div');
         act.className='track-actions';
         const pBtn=document.createElement('button');
-        pBtn.className='btn btn-secondary btn-icon ripple-target'; pBtn.textContent='▶';
+        pBtn.className='btn btn-secondary btn-icon'; pBtn.textContent='▶';
         const fBtn=document.createElement('button');
-        fBtn.className='btn btn-secondary btn-icon ripple-target'; fBtn.textContent='❤';
+        fBtn.className='btn btn-secondary btn-icon'; fBtn.textContent='❤';
         if(isFavorite(track)) fBtn.classList.add('btn-fav-active');
         const removeBtn=document.createElement('button');
-        removeBtn.className='btn btn-ghost btn-icon ripple-target';
+        removeBtn.className='btn btn-ghost btn-icon track-remove';
         removeBtn.textContent='×';
         removeBtn.title=t('removeFromPlaylist');
 
         pBtn.addEventListener('click',ev=>{
           ev.stopPropagation();
-          if(activeTab==='results'){
-            const visible=getInterleavedSearchList();
-            const i=visible.findIndex(x=>x.uid===track.uid);
-            playFromList('results',i);
+          if(activeTab==='queue'){
+            playFromList('queue',idx);
+          }else if(activeTab==='results'){
+            const qIdx=enqueueTrack(track);
+            playFromList('queue',qIdx);
           }else if(activeTab==='favorites'){
             const i=state.favorites.findIndex(x=>x.uid===track.uid);
             playFromList('favorites',i);
@@ -3032,12 +3026,49 @@
         });
         removeBtn.addEventListener('click',ev=>{
           ev.stopPropagation();
-          removeTrackFromCurrentPlaylist(track.uid);
+          if(activeTab==='queue'){ removeTrackFromQueue(track.uid); }
+          else { removeTrackFromCurrentPlaylist(track.uid); }
         });
         act.appendChild(pBtn);
         act.appendChild(fBtn);
-        if(activeTab==='playlists') act.appendChild(removeBtn);
+        if(activeTab==='queue'||activeTab==='playlists') act.appendChild(removeBtn);
         item.appendChild(index);item.appendChild(meta);item.appendChild(act);
+
+        if(activeTab==='queue'){
+          item.draggable=true;
+          item.addEventListener('dragstart',e=>{
+            dragUid=track.uid;
+            item.classList.add('dragging');
+            e.dataTransfer.effectAllowed='move';
+          });
+          item.addEventListener('dragend',()=>{
+            item.classList.remove('dragging');
+            wrap.querySelectorAll('.track-item').forEach(x=>x.classList.remove('drag-over'));
+            dragUid=null;
+          });
+          item.addEventListener('dragover',e=>{
+            e.preventDefault();
+            e.dataTransfer.dropEffect='move';
+            item.classList.add('drag-over');
+          });
+          item.addEventListener('dragleave',()=>item.classList.remove('drag-over'));
+          item.addEventListener('drop',e=>{
+            e.preventDefault();
+            item.classList.remove('drag-over');
+            if(!dragUid||dragUid===track.uid)return;
+            const from=state.queue.findIndex(x=>x.uid===dragUid);
+            const to=state.queue.findIndex(x=>x.uid===track.uid);
+            if(from<0||to<0)return;
+            const [moved]=state.queue.splice(from,1);
+            state.queue.splice(to,0,moved);
+            if(state.playContext.type==='queue'){
+              const cur=state.currentTrack?state.currentTrack.uid:null;
+              state.playContext.index=state.queue.findIndex(x=>x.uid===cur);
+            }
+            renderPlaylistList();
+          });
+        }
+
         item.addEventListener('click',()=>pBtn.click());
         wrap.appendChild(item);
       });
@@ -3360,7 +3391,9 @@
         tab.addEventListener('click',()=>{
           document.querySelectorAll('.playlist-tab').forEach(el=>el.classList.toggle('active',el===tab));
           const tName=tab.dataset.tab;
-          if(tName==='results'){
+          if(tName==='queue'){
+            state.playContext.type='queue';state.playContext.playlistId=null;
+          }else if(tName==='results'){
             state.playContext.type='results';state.playContext.playlistId=null;
           }else if(tName==='favorites'){
             state.playContext.type='favorites';state.playContext.playlistId=null;
@@ -3447,7 +3480,6 @@
       try{const lg=localStorage.getItem('pikachu-music-lang'); if(lg)state.language=lg;}catch(e){}
       loadLibraryFromStorage();
       setupParticles();
-      setupRipple();
       setupEvents();
       setLanguage(state.language);
       renderPlaylistOptions();
