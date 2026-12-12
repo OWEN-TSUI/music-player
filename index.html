@@ -949,6 +949,16 @@
       height:24px;
       font-size:12px;
     }
+    .track-actions .btn-move {
+      width:20px;
+      height:20px;
+      font-size:10px;
+      color:var(--text-sub);
+    }
+    .track-actions .btn-move:disabled {
+      opacity:0.28;
+      cursor:default;
+    }
     .btn-fav-active {
       background:radial-gradient(circle at 30% 0, rgba(255,255,255,0.2), var(--accent-red));
       color:#fff5f7;
@@ -1560,6 +1570,8 @@
         exportPlaylist:"导出歌单",
         deletePlaylist:"删除歌单",
         removeFromPlaylist:"从歌单移除",
+        moveUp:"上移",
+        moveDown:"下移",
         footerText:"本站仅作为学习演示，音乐版权归各平台与原作者所有。",
         toastAddedFavorite:"已添加到收藏",
         toastRemovedFavorite:"已从收藏移除",
@@ -1644,6 +1656,8 @@
         exportPlaylist:"Export",
         deletePlaylist:"Delete",
         removeFromPlaylist:"Remove from playlist",
+        moveUp:"Move up",
+        moveDown:"Move down",
         footerText:"For demo only. All music copyrights belong to original owners.",
         toastAddedFavorite:"Added to favorites",
         toastRemovedFavorite:"Removed from favorites",
@@ -2930,6 +2944,20 @@
       showToast(t('toastRemovedFromQueue'));
     }
 
+    function moveTrackInQueue(uid,dir){
+      const idx=state.queue.findIndex(x=>x.uid===uid);
+      if(idx<0)return;
+      const target=idx+dir;
+      if(target<0||target>=state.queue.length)return;
+      const [moved]=state.queue.splice(idx,1);
+      state.queue.splice(target,0,moved);
+      if(state.playContext.type==='queue'){
+        const cur=state.currentTrack?state.currentTrack.uid:null;
+        state.playContext.index=state.queue.findIndex(x=>x.uid===cur);
+      }
+      renderPlaylistList();
+    }
+
     function renderPlaylistList(){
       const wrap=dom.playlistList;
       wrap.innerHTML='';
@@ -2997,6 +3025,14 @@
         removeBtn.className='btn btn-ghost btn-icon track-remove';
         removeBtn.textContent='×';
         removeBtn.title=t('removeFromPlaylist');
+        const upBtn=document.createElement('button');
+        upBtn.className='btn btn-ghost btn-icon btn-move';
+        upBtn.textContent='▲';
+        upBtn.title=t('moveUp');
+        const downBtn=document.createElement('button');
+        downBtn.className='btn btn-ghost btn-icon btn-move';
+        downBtn.textContent='▼';
+        downBtn.title=t('moveDown');
 
         pBtn.addEventListener('click',ev=>{
           ev.stopPropagation();
@@ -3029,6 +3065,20 @@
           if(activeTab==='queue'){ removeTrackFromQueue(track.uid); }
           else { removeTrackFromCurrentPlaylist(track.uid); }
         });
+        upBtn.addEventListener('click',ev=>{
+          ev.stopPropagation();
+          if(activeTab==='queue') moveTrackInQueue(track.uid,-1);
+        });
+        downBtn.addEventListener('click',ev=>{
+          ev.stopPropagation();
+          if(activeTab==='queue') moveTrackInQueue(track.uid,1);
+        });
+        if(activeTab==='queue'){
+          upBtn.disabled=idx===0;
+          downBtn.disabled=idx===list.length-1;
+          act.appendChild(upBtn);
+          act.appendChild(downBtn);
+        }
         act.appendChild(pBtn);
         act.appendChild(fBtn);
         if(activeTab==='queue'||activeTab==='playlists') act.appendChild(removeBtn);
